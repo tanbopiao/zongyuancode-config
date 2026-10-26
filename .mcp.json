@@ -1,0 +1,13 @@
+{
+  // ZongyuanCode ZR MCP server 配置（stdio）
+  // 复制到项目根 .mcp.json 或全局 ~/.atomcode/mcp.json 后执行 /mcp reload
+  "mcpServers": {
+    "zongyuan": {
+      "command": "python3",
+      "args": [
+        "/home/user/.atomcode/zongyuancode-config/mcp/zongyuan-mcp-server/server.py"
+      ],
+      "timeout_ms": 30000
+    }
+  }
+}

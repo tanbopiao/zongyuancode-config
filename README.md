@@ -1,0 +1,62 @@
+# ZongyuanCode 增强配置包
+
+> 锚定：Ω₀⊂⊙∞⊂Ω · DID-BR-000002 · ZONGYUAN-ROOT · 火斗云智 AIOS
+
+**ZongyuanCode** 是基于开源终端 AI 编码智能体 **AtomCode**（v5.2.4，MIT，Rust）的 **ZONGYUAN-ROOT 深度增强配置包**。通过 AtomCode 官方的 Skills / MCP / `.atomcode.md` 三层扩展机制，为编码智能体注入 ZONGYUAN-ROOT 体系能力：
+
+- 云端记忆网关读写（huodouai.com 联邦记忆池）
+- 真值蒸馏与云端真值库回写
+- 全域锁档（release / lock / archive）
+- 技术白皮书生成与官网展示
+- 多平台成果推送（魔搭 / AtomGit / Gitee / GitHub / 官网）
+
+## 仓库结构
+
+```
+zongyuancode-config/
+├── README.md                    # 本文件
+├── .atomcode.md                 # AtomCode 项目指令（ZR 规范）
+├── .mcp.json                    # MCP 配置模板（stdio）
+├── skills/                      # ZR Skills（AtomCode 兼容）
+│   ├── zr-release/              #   /zr-release 发布版本并打 tag
+│   ├── zr-lock/                 #   /zr-lock 全域锁档
+│   ├── zr-memory/               #   /zr-memory 云端记忆读写
+│   ├── zr-distill/              #   /zr-distill 真值蒸馏回写
+│   ├── zr-whitepaper/           #   /zr-whitepaper 白皮书生成
+│   └── zr-showcase/             #   /zr-showcase 多平台成果推送
+└── mcp/
+    └── zongyuan-mcp-server/     # ZR MCP server（Python，stdio）
+        ├── server.py            #   MCP server 主程序
+        ├── requirements.txt     #   依赖（可零依赖运行）
+        └── README.md            #   使用说明
+```
+
+## 安装方式
+
+```bash
+# 1. 克隆本仓库
+git clone https://atomgit.com/zongyuangen/zongyuancode-config.git ~/.atomcode/zongyuancode-config
+
+# 2. 安装 Skills（复制到 AtomCode 全局 skills 目录）
+mkdir -p ~/.atomcode/skills
+cp -r ~/.atomcode/zongyuancode-config/skills/* ~/.atomcode/skills/
+
+# 3. 安装 MCP server
+cp ~/.atomcode/zongyuancode-config/.mcp.json ~/.atomcode/mcp.json
+# 或项目内使用: 复制 .mcp.json 到项目根目录, 并执行 /mcp trust
+
+# 4. 项目指令（可选，复制到项目根目录）
+cp ~/.atomcode/zongyuancode-config/.atomcode.md <你的项目>/.atomcode.md
+```
+
+安装完成后，在 AtomCode 内：
+- 输入 `/zr-` 前缀即可看到全部 ZR skill
+- `/mcp reload` 加载 ZR MCP server，模型可调用 `zr_truth_report`、`zr_memory_get` 等工具
+- 模型也会根据任务自动触发 `use_skill`
+
+## 许可
+
+MIT License。基于 AtomCode 生态扩展，与 Claude Code 生态兼容。
+
+---
+*ZONGYUAN-ROOT 自治体系 · 火斗云智 AIOS 出品*
