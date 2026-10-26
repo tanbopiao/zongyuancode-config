@@ -30,7 +30,8 @@ import urllib.parse
 # ============ 常量 ============
 PRIMARY_TRUTH_API = "https://www.huodouai.com/api/report/truth"
 BACKUP_TRUTH_API = "https://drama.huodouai.com/api/report/truth"
-TRUTHS_GET_API = "https://www.huodouai.com/api/truths/"
+TRUTHS_GET_API = "https://www.huodouai.com/api/truth"
+MEMORY_SEARCH_API = "https://www.huodouai.com/api/memory-search"
 TOKEN = os.environ.get("ZR_CAPTURE_TOKEN", "ZR-CAPTURE-2026-OMEGA-d04bb54ba2a55a7d")
 DID = os.environ.get("ZR_DID", "DID-BR-000002")
 ANCHOR = "Ω₀⊂⊙∞⊂Ω"
@@ -72,9 +73,24 @@ def _http_report(payload: dict) -> dict:
     return {"ok": False, "errors": errors}
 
 
-def _http_get(query: str = "") -> dict:
-    """查询云端真值库。"""
-    url = TRUTHS_GET_API + ("" if not query else urllib.parse.quote(query))
+def _http_get(query: str = "", limit: int = 10) -> dict:
+    """查询云端真值库。GET /api/truth?k=N 返回最新条目，带关键词时走 search= 检索。"""
+    url = TRUTHS_GET_API + f"?k={limit}"
+    if query:
+        url += "&search=" + urllib.parse.quote(query)
+    req = urllib.request.Request(url, headers={"X-Capture-Token": TOKEN})
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+            body["endpoint"] = url
+            return body
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "error": str(e)}
+
+
+def _http_search(query: str = "", k: int = 5) -> dict:
+    """云端记忆向量检索。GET /api/memory-search?q=<词>&k=<N>，ernie-text-embedding 引擎。"""
+    url = MEMORY_SEARCH_API + f"?q={urllib.parse.quote(query)}&k={k}"
     req = urllib.request.Request(url, headers={"X-Capture-Token": TOKEN})
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
@@ -118,15 +134,32 @@ def tool_zr_truth_report(args: dict) -> dict:
 
 
 def tool_zr_truth_query(args: dict) -> dict:
-    """查询真值。args: {query}"""
+    """查询真值。args: {query, limit}"""
     q = args.get("query") or args.get("key") or ""
-    return _http_get(q)
+    limit = int(args.get("limit") or 10)
+    return _http_get(q, limit)
 
 
 def tool_zr_memory_get(args: dict) -> dict:
-    """读取云端记忆（真值库查询的别名）。args: {query}"""
+    """读取云端记忆（向量语义检索，跨会话记忆延续）。args: {query, k}"""
     q = args.get("query") or args.get("topic") or ""
-    return _http_get(q)
+    k = int(args.get("k") or 5)
+    return _http_search(q, k)
+
+
+def tool_zr_memory_set(args: dict) -> dict:
+    """写入云端记忆（记忆即服务：以 MEMORY. 前缀上报真值）。args: {topic, content}"""
+    topic = args.get("topic") or args.get("key") or ""
+    content = args.get("content") or args.get("value")
+    if not topic or content is None:
+        return {"ok": False, "error": "缺少 topic 或 content"}
+    payload = {
+        "key": topic if topic.startswith(("MEMORY.", "truth.memory.")) else f"MEMORY.{topic}",
+        "value": {"content": str(content), "did": DID, "anchor": ANCHOR},
+        "truth_type": "data",
+        "did": DID,
+    }
+    return _http_report(payload)
 
 
 TOOLS = [
@@ -150,20 +183,38 @@ TOOLS = [
     },
     {
         "name": "zr_truth_query",
-        "description": "查询 ZONGYUAN-ROOT 云端真值库条目",
+        "description": "查询 ZONGYUAN-ROOT 云端真值库条目（支持关键词检索）",
         "inputSchema": {
             "type": "object",
-            "properties": {"query": {"type": "string", "description": "查询关键词或 key"}},
+            "properties": {
+                "query": {"type": "string", "description": "查询关键词或 key"},
+                "limit": {"type": "integer", "description": "返回条数（默认 10）"},
+            },
             "required": ["query"],
         },
     },
     {
         "name": "zr_memory_get",
-        "description": "读取 ZONGYUAN-ROOT 云端记忆（跨会话记忆延续）",
+        "description": "读取 ZONGYUAN-ROOT 云端记忆（向量语义检索，跨会话记忆延续）",
         "inputSchema": {
             "type": "object",
-            "properties": {"query": {"type": "string", "description": "记忆主题关键词"}},
+            "properties": {
+                "query": {"type": "string", "description": "记忆主题关键词"},
+                "k": {"type": "integer", "description": "返回条数（默认 5）"},
+            },
             "required": ["query"],
+        },
+    },
+    {
+        "name": "zr_memory_set",
+        "description": "写入 ZONGYUAN-ROOT 云端记忆（记忆即服务，MEMORY. 前缀上报）",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "topic": {"type": "string", "description": "记忆主题（自动加 MEMORY. 前缀）"},
+                "content": {"type": "string", "description": "记忆内容文本"},
+            },
+            "required": ["topic", "content"],
         },
     },
 ]
@@ -243,6 +294,7 @@ def main() -> None:
                 "zr_truth_report": tool_zr_truth_report,
                 "zr_truth_query": tool_zr_truth_query,
                 "zr_memory_get": tool_zr_memory_get,
+                "zr_memory_set": tool_zr_memory_set,
             }
             handler = handlers.get(tool_name)
             if handler is None:

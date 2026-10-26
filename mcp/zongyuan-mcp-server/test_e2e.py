@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""ZongyuanCode ZR MCP server 端到端测试（权威版，已验证通过）"""
+"""ZongyuanCode ZR MCP server 端到端测试（M2 记忆打通权威版）
+覆盖：initialize / tools/list / zr_ping / zr_truth_report / zr_truth_query /
+      zr_memory_get（向量检索）/ zr_memory_set（记忆写入）完整闭环
+"""
 import json
 import select
 import subprocess
@@ -61,22 +64,37 @@ ok = r.get('result', {}).get('serverInfo', {}).get('name') == 'zongyuan-mcp-serv
 results.append(('initialize', 'PASS' if ok else f'FAIL {str(r)[:150]}'))
 send({'jsonrpc': '2.0', 'method': 'notifications/initialized', 'params': {}})
 
-# 2. tools/list
+# 2. tools/list —— 期望 5 个工具（新增 zr_memory_set）
 send({'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list', 'params': {}})
 r = wait_frame(10)
 names = [t['name'] for t in r.get('result', {}).get('tools', [])]
-results.append(('tools/list', f"PASS {names}" if names == ['zr_ping', 'zr_truth_report', 'zr_truth_query', 'zr_memory_get'] else f'FAIL {names}'))
+expected = ['zr_ping', 'zr_truth_report', 'zr_truth_query', 'zr_memory_get', 'zr_memory_set']
+results.append(('tools/list', f"PASS {names}" if names == expected else f'FAIL {names}'))
 
 # 3. zr_ping
 r = call('zr_ping', {})
 text = r.get('result', {}).get('content', [{}])[0].get('text', '')
 results.append(('zr_ping', f"PASS {text[:120]}" if '"ok": true' in text else f'FAIL {text}'))
 
-# 4. zr_truth_report 真实上报
+# 4. zr_truth_query 真值检索（GET /api/truth）
+r = call('zr_truth_query', {'query': 'ZongyuanCode', 'limit': 3}, 45)
+text = r.get('result', {}).get('content', [{}])[0].get('text', '')
+results.append(('zr_truth_query', f"PASS {text[:180]}" if '"ok": true' in text else f'FAIL {text[:300]}'))
+
+# 5. zr_memory_get 向量检索（GET /api/memory-search）
+r = call('zr_memory_get', {'query': 'ZONGYUAN-ROOT', 'k': 2}, 45)
+text = r.get('result', {}).get('content', [{}])[0].get('text', '')
+results.append(('zr_memory_get', f"PASS {text[:180]}" if '"ok": true' in text and '"results"' in text else f'FAIL {text[:300]}'))
+
+# 6. zr_memory_set 记忆写入（MEMORY. 前缀上报）+ zr_truth_report 真值上报
+r = call('zr_memory_set', {'topic': 'zongyuancode-m2-e2e', 'content': 'M2 记忆打通端到端验证通过'}, 45)
+text = r.get('result', {}).get('content', [{}])[0].get('text', '')
+results.append(('zr_memory_set', f"PASS {text[:180]}" if '"ok": true' in text else f'FAIL {text[:300]}'))
+
 r = call('zr_truth_report', {
-    'key': 'LOCK.ZONGYUANCODE-M1.MCP-AUTH.20261026',
-    'value': {'event': 'ZongyuanCode MCP server 权威端到端验证', 'module': 'zongyuan-mcp-server', 'tools': 4,
-              'did': 'DID-BR-000002', 'anchor': 'Ω₀⊂⊙∞⊂Ω'},
+    'key': 'LOCK.ZONGYUANCODE-M2.MCP-E2E.20261026',
+    'value': {'event': 'ZongyuanCode M2 记忆打通 MCP 端到端验证', 'module': 'zongyuan-mcp-server',
+              'tools': 5, 'did': 'DID-BR-000002', 'anchor': 'Ω₀⊂⊙∞⊂Ω'},
     'truth_type': 'meta_law'}, 45)
 text = r.get('result', {}).get('content', [{}])[0].get('text', '')
 results.append(('zr_truth_report', f"PASS {text[:220]}" if '"ok": true' in text else f'FAIL {text[:300]}'))
