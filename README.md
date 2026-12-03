@@ -1,6 +1,7 @@
 # ZongyuanCode 增强配置包
 
 > 锚定：Ω₀⊂⊙∞⊂Ω · DID-BR-000002 · ZONGYUAN-ROOT · 火斗云智 AIOS
+> 📖 技术白皮书（官网）：[ZongyuanCode 技术白皮书 · ZR 增强编码智能体](https://www.huodouai.com/whitepaper/zongyuancode-whitepaper.html)
 > 进度：M1 增强包 ✅ · M2 记忆打通 ✅ · M3 Fork 集成（规划） · M4 产品化（规划）
 
 **ZongyuanCode** 是基于开源终端 AI 编码智能体 **AtomCode**（v5.2.4，MIT，Rust）的 **ZONGYUAN-ROOT 深度增强配置包**。通过 AtomCode 官方的 Skills / MCP / `.atomcode.md` 三层扩展机制，为编码智能体注入 ZONGYUAN-ROOT 体系能力：
