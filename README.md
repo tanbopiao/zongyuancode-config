@@ -76,3 +76,10 @@ MIT License。基于 AtomCode 生态扩展，与 Claude Code 生态兼容。
 
 ---
 *ZONGYUAN-ROOT 自治体系 · 火斗云智 AIOS 出品*
+
+<!-- PORTAL:START (auto portal links, do not remove) -->
+
+---
+
+<p align="center">🧩 <a href="https://www.modelscope.cn/profile/zongyuanroot">魔搭 · ModelScope 作品页</a></p>
+<!-- PORTAL:END -->
