@@ -1,6 +1,6 @@
 # ZongyuanCode 增强配置包
 
-> 锚定：Ω₀⊂⊙∞⊂Ω · DID-BR-000002 · ZONGYUAN-ROOT · 火斗云智 AIOS
+> 锚定：Ω₀⊂⊙∞⊂Ω · DID-BR-000002 · ZONGYUAN-ROOT · 火斗云智AIOS
 > 📖 技术白皮书（官网）：[ZongyuanCode 技术白皮书 · ZR 增强编码智能体](https://www.huodouai.com/whitepaper/zongyuancode-whitepaper.html)
 > 进度：M1 增强包 ✅ · M2 记忆打通 ✅ · M3 Fork 集成（规划） · M4 产品化（规划）
 
@@ -75,7 +75,7 @@ cp ~/.atomcode/zongyuancode-config/.atomcode.md <你的项目>/.atomcode.md
 MIT License。基于 AtomCode 生态扩展，与 Claude Code 生态兼容。
 
 ---
-*ZONGYUAN-ROOT 自治体系 · 火斗云智 AIOS 出品*
+*ZONGYUAN-ROOT 自治体系 · 火斗云智AIOS 出品*
 
 <!-- PORTAL:START (auto portal links, do not remove) -->
 
