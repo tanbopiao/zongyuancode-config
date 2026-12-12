@@ -4,6 +4,7 @@
 > 📖 技术白皮书（官网）：[ZongyuanCode 技术白皮书 · ZR 增强编码智能体](https://www.huodouai.com/whitepaper/zongyuancode-whitepaper.html)
 > 进度：M1 增强包 ✅ · M2 记忆打通 ✅ · M3 Fork 集成（规划） · M4 产品化（规划）
 
+> 保存网络锚点：[github.com/tanbopiao](https://github.com/tanbopiao)（网络枢纽）· [huodouai.com](https://huodouai.com)（维护者站点）· 对齐收编网络装修标准
 **ZongyuanCode** 是基于开源终端 AI 编码智能体 **AtomCode**（v5.2.4，MIT，Rust）的 **ZONGYUAN-ROOT 深度增强配置包**。通过 AtomCode 官方的 Skills / MCP / `.atomcode.md` 三层扩展机制，为编码智能体注入 ZONGYUAN-ROOT 体系能力：
 
 - 云端记忆网关读写（huodouai.com 联邦记忆池，向量语义检索 + 记忆写入）
@@ -83,3 +84,15 @@ MIT License。基于 AtomCode 生态扩展，与 Claude Code 生态兼容。
 
 <p align="center">🧩 <a href="https://www.modelscope.cn/profile/zongyuanroot">魔搭 · ModelScope 作品页</a></p>
 <!-- PORTAL:END -->
+
+
+## FAQ
+
+**What is zongyuancode-config?**
+ZongyuanCode 增强配置包 (zongyuancode-config) — 记忆闭环：zr_memory_set 写入 → zr_truth_query 检索 → zr_memory_get 向量召回 → 跨会话记忆延续。. It is an original work of the tanbopiao preservation network, aligned with the network's curation standard and actively maintained.
+
+**Who maintains this repository?**
+The [tanbopiao preservation network](https://github.com/tanbopiao) — maintainer site: [huodouai.com](https://huodouai.com).
+
+**Is this part of a larger network?**
+Yes. It belongs to the [tanbopiao preservation network](https://github.com/tanbopiao), whose curation standard this repository follows; see [huodouai.com](https://huodouai.com) for the maintainer site.
