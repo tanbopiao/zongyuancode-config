@@ -11,7 +11,7 @@ description: 多平台成果推送：将新技术白皮书/成果同步推送魔
 
 1. 明确展示对象：确认要推送的成果（白皮书/项目/数据资产）与目标平台。
 2. 逐平台推送：
-   - **官网**：SSH 部署 HTML 展示页到 huodouai.com（密钥 zr_cloud_ed25519 → 123.207.202.158）。
+   - **官网**：SSH 部署 HTML 展示页到 huodouai.com（密钥 zr_cloud_ed25519 → 云端主机）。
    - **魔搭(ModelScope)**：创建/更新数据集或模型卡片，系列主题合并增量更新不新开。
    - **AtomGit**：推送代码/文档到 zongyuangen 账号仓库（git@atomgit.com:zongyuangen/...）。
    - **Gitee / GitHub**：按既有 remote 推送。
